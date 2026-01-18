@@ -31,6 +31,7 @@ Prevent dying as a 'bad' player in games modes like tag and h&s when the last 'g
 namespace LobbyPlus
 {
     [BepInPlugin(MyPluginInfo.PLUGIN_GUID, MyPluginInfo.PLUGIN_NAME, MyPluginInfo.PLUGIN_VERSION)]
+    [BepInDependency("lammas123.CrabDevKit")]
     [BepInDependency("lammas123.ChatCommands")]
     public sealed class LobbyPlus : BasePlugin
     {
@@ -105,7 +106,7 @@ namespace LobbyPlus
 
                         foreach (string str in strs)
                         {
-                            string escapedStr = Utility.Escape(str.Trim());
+                            string escapedStr = Escape(str.Trim());
                             if (escapedStr.Length != 0) // No empty strings
                                 filteredStrs.Add(escapedStr);
                         }
@@ -140,7 +141,7 @@ namespace LobbyPlus
                                 strs.Add(
                                     Regex.IsMatch(s, @"^""?\w:\\(?!\\)(?!.+\\\\)")
                                         ? s
-                                        : Utility.Unescape(s)
+                                        : Unescape(s)
                                 );
                             }
                             str = str[(commaIndex + 1)..].TrimStart();
@@ -279,6 +280,20 @@ namespace LobbyPlus
 
             onLobbyConfigLoaded?.Invoke();
         }
+
+        private static string Escape(string str)
+           => string.IsNullOrEmpty(str) ? string.Empty : str
+                .Replace("\\", "\\\\")
+                .Replace("\n", "\\n")
+                .Replace("\r", "\\r")
+                .Replace(",", "\\,");
+
+        private static string Unescape(string str)
+            => string.IsNullOrEmpty(str) ? string.Empty : str
+                .Replace("\\\\", "\\")
+                .Replace("\\n", "\n")
+                .Replace("\\r", "\r")
+                .Replace("\\,", ",");
     }
 
     public struct LobbyConfig

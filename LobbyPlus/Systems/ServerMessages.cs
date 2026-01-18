@@ -1,4 +1,5 @@
 ﻿using BepInEx.IL2CPP.Utils.Collections;
+using CrabDevKit.Utilities;
 using SteamworksNative;
 using System.Collections;
 using System.Collections.Generic;
@@ -46,26 +47,26 @@ namespace LobbyPlus.Systems
             while (true)
             {
                 yield return new WaitForSeconds(LobbyPlus.LobbyConfig.serverMessageCycleTime.Value);
-                Utility.SendMessage(serverMessages.Dequeue());
+                ChatUtil.SendMessage(serverMessages.Dequeue());
             }
         }
 
         internal static void SendDeathMessage(ulong clientId)
         {
             if (LobbyPlus.LobbyConfig.serverDeathMessages.Value.Length != 0)
-                Utility.SendMessage(serverDeathMessages.Dequeue().Replace("{PLAYER}", SteamFriends.GetFriendPersonaName(new(clientId))));
+                ChatUtil.SendMessage(serverDeathMessages.Dequeue().Replace("{PLAYER}", SteamFriends.GetFriendPersonaName(new(clientId))));
         }
 
         internal static void SendKillMessage(ulong clientId, ulong killerClientId)
         {
             if (LobbyPlus.LobbyConfig.serverKillMessages.Value.Length != 0)
-                Utility.SendMessage(serverKillMessages.Dequeue().Replace("{KILLER}", SteamFriends.GetFriendPersonaName(new(killerClientId))).Replace("{PLAYER}", SteamFriends.GetFriendPersonaName(new(clientId))));
+                ChatUtil.SendMessage(serverKillMessages.Dequeue().Replace("{KILLER}", SteamFriends.GetFriendPersonaName(new(killerClientId))).Replace("{PLAYER}", SteamFriends.GetFriendPersonaName(new(clientId))));
         }
 
         internal static void SendWinMessage(ulong clientId)
         {
             if (LobbyPlus.LobbyConfig.serverWinMessages.Value.Length != 0)
-                Utility.SendMessage(serverWinMessages.Dequeue().Replace("{PLAYER}", SteamFriends.GetFriendPersonaName(new(clientId))));
+                ChatUtil.SendMessage(serverWinMessages.Dequeue().Replace("{PLAYER}", SteamFriends.GetFriendPersonaName(new(clientId))));
         }
 
         internal static void Stop()

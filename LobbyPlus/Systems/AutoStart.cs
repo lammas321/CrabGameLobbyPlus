@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using CrabDevKit.Utilities;
+using UnityEngine;
 using static LobbyPlus.LobbyPlus;
 
 namespace LobbyPlus.Systems
@@ -24,7 +25,7 @@ namespace LobbyPlus.Systems
             if (timer != float.MaxValue && playerCount < LobbyPlus.LobbyConfig.autoStartCountdownMinPlayers.Value)
             {
                 timer = float.MaxValue;
-                Utility.SendMessage($"Player count fell below {LobbyPlus.LobbyConfig.autoStartCountdownMinPlayers.Value}, cancelling countdown", Utility.MessageType.Styled, "AutoStart");
+                ChatUtil.SendMessage($"Player count fell below {LobbyPlus.LobbyConfig.autoStartCountdownMinPlayers.Value}, cancelling countdown", ChatUtil.MessageType.Styled, "AutoStart");
                 return;
             }
 
@@ -35,7 +36,7 @@ namespace LobbyPlus.Systems
             if (timer == float.MaxValue)
             {
                 timer = LobbyPlus.LobbyConfig.autoStartCountdownTime.Value;
-                Utility.SendMessage($"Starting games in {LobbyPlus.LobbyConfig.autoStartCountdownTime.Value} seconds", Utility.MessageType.Styled, "AutoStart");
+                ChatUtil.SendMessage($"Starting games in {LobbyPlus.LobbyConfig.autoStartCountdownTime.Value} seconds", ChatUtil.MessageType.Styled, "AutoStart");
             }
 
             if ((timer -= Time.deltaTime) > 0f)
