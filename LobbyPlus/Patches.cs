@@ -55,19 +55,19 @@ namespace LobbyPlus
         }
         
         // Correct waiting room ready players ui
-        [HarmonyPatch(typeof(GameUiStatus), nameof(GameUiStatus.Awake))]
+        [HarmonyPatch(typeof(StatusUI), nameof(StatusUI.Awake))]
         [HarmonyPostfix]
-        internal static void PostGameUiStatusAwake()
+        internal static void PostStatusUIAwake()
         {
-            GameUiStatus.Instance.playerCount.rectTransform.anchorMax = Vector2.one;
-            GameUiStatus.Instance.countdown.rectTransform.anchorMax = Vector2.one;
+            StatusUI.Instance.playerCount.rectTransform.anchorMax = Vector2.one;
+            StatusUI.Instance.countdown.rectTransform.anchorMax = Vector2.one;
         }
 
 
         // Lobby+ config scroller
-        [HarmonyPatch(typeof(MenuUiCreateLobbySettings), nameof(MenuUiCreateLobbySettings.Start))]
+        [HarmonyPatch(typeof(LobbySettings), nameof(LobbySettings.Start))]
         [HarmonyPostfix]
-        internal static void PostMenuUiCreateLobbySettingsStart(MenuUiCreateLobbySettings __instance)
+        internal static void PostMenuUiCreateLobbySettingsStart(LobbySettings __instance)
         {
             LobbyGameSettings.lobbySettings = __instance;
 
@@ -77,7 +77,7 @@ namespace LobbyPlus
             lobbyConfig.transform.GetChild(0).GetChild(0).GetComponent<TextMeshProUGUI>().text = "Lobby+ Config";
 
             List<string> configs = [
-                .. Directory.GetFiles(Path.Combine([BepInEx.Paths.ConfigPath, $"lammas123.{MyPluginInfo.PLUGIN_GUID}"]))
+                .. Directory.GetFiles(Path.Combine([BepInEx.Paths.ConfigPath, MyPluginInfo.PLUGIN_GUID]))
                     .Select(file => Path.GetFileNameWithoutExtension(Path.GetFileName(file)))
             ];
             if (!configs.Contains(LobbyPlus.LobbyConfig.Name))
@@ -85,24 +85,24 @@ namespace LobbyPlus
             int index = Math.Max(0, configs.IndexOf(LobbyPlus.LobbyConfig.Name)) + 1;
             configs.Insert(0, string.Empty);
 
-            LobbyGameSettings.lobbyConfigScroll = lobbyConfig.GetComponent<GeneralUiSettingsScroll>();
+            LobbyGameSettings.lobbyConfigScroll = lobbyConfig.GetComponent<ScrollSettings>();
             LobbyGameSettings.lobbyConfigScroll.SetSettings(configs.ToArray(), index);
 
             Instance.LoadConfig(LobbyGameSettings.lobbyConfigScroll.field_Private_ArrayOf_0[index]);
         }
-        [HarmonyPatch(typeof(MenuUiCreateLobbyGameModesAndMaps), nameof(MenuUiCreateLobbyGameModesAndMaps.Start))]
+        [HarmonyPatch(typeof(Deobf_MenuUiCreateLobbyGameModesAndMaps), nameof(Deobf_MenuUiCreateLobbyGameModesAndMaps.Start))]
         [HarmonyPostfix]
-        internal static void PostMenuUiCreateLobbyGameModesAndMapsStart(MenuUiCreateLobbyGameModesAndMaps __instance)
+        internal static void PostMenuUiCreateLobbyGameModesAndMapsStart(Deobf_MenuUiCreateLobbyGameModesAndMaps __instance)
             => LobbyGameSettings.lobbyGameModesAndMaps = __instance;
 
-        [HarmonyPatch(typeof(GeneralUiSettingsScroll), nameof(GeneralUiSettingsScroll.Method_Private_Void_0))]
+        [HarmonyPatch(typeof(ScrollSettings), nameof(ScrollSettings.Method_Private_Void_0))]
         [HarmonyPrefix]
-        internal static void PreGeneralUiSettingsScrollSettingUpdated(GeneralUiSettingsScroll __instance)
+        internal static void PreGeneralUiSettingsScrollSettingUpdated(ScrollSettings __instance)
         {
             if (__instance == LobbyGameSettings.lobbyConfigScroll)
             {
                 List<string> configs = [
-                    .. Directory.GetFiles(Path.Combine([BepInEx.Paths.ConfigPath, $"lammas123.{MyPluginInfo.PLUGIN_GUID}"]))
+                    .. Directory.GetFiles(Path.Combine([BepInEx.Paths.ConfigPath, MyPluginInfo.PLUGIN_GUID]))
                         .Select(file => Path.GetFileNameWithoutExtension(Path.GetFileName(file)))
                 ];
                 if (!configs.Contains(LobbyPlus.LobbyConfig.Name))
@@ -294,9 +294,9 @@ namespace LobbyPlus
         [HarmonyPrefix]
         internal static void PreServerClockUpdate()
         {
-            if (LobbyManager.Instance.gameMode.type == GameModeType.Waiting)
+            if (LobbyManager.Instance.gameMode.type == GameModeData_GameModeType.Waiting)
             {
-                LobbyManager.Instance.gameMode.type = GameModeType.Practice;
+                LobbyManager.Instance.gameMode.type = GameModeData_GameModeType.Practice;
                 isWaiting = true;
             }
         }
@@ -306,49 +306,49 @@ namespace LobbyPlus
         {
             if (isWaiting)
             {
-                LobbyManager.Instance.gameMode.type = GameModeType.Waiting;
+                LobbyManager.Instance.gameMode.type = GameModeData_GameModeType.Waiting;
                 isWaiting = false;
             }
         }
 
-        [HarmonyPatch(typeof(BounceObstacle), nameof(BounceObstacle.OnCollisionEnter))]
+        [HarmonyPatch(typeof(BouncePlayer), nameof(BouncePlayer.OnCollisionEnter))]
         [HarmonyPrefix]
-        internal static void PreBounceObstacleOnCollisionEnter()
+        internal static void PreBouncePlayerOnCollisionEnter()
         {
-            if (LobbyManager.Instance.gameMode.type == GameModeType.Waiting)
+            if (LobbyManager.Instance.gameMode.type == GameModeData_GameModeType.Waiting)
             {
-                LobbyManager.Instance.gameMode.type = GameModeType.Practice;
+                LobbyManager.Instance.gameMode.type = GameModeData_GameModeType.Practice;
                 isWaiting = true;
             }
         }
-        [HarmonyPatch(typeof(BounceObstacle), nameof(BounceObstacle.OnCollisionEnter))]
+        [HarmonyPatch(typeof(BouncePlayer), nameof(BouncePlayer.OnCollisionEnter))]
         [HarmonyPostfix]
-        internal static void PostBounceObstacleOnCollisionEnter()
+        internal static void PostBouncePlayerOnCollisionEnter()
         {
             if (isWaiting)
             {
-                LobbyManager.Instance.gameMode.type = GameModeType.Waiting;
+                LobbyManager.Instance.gameMode.type = GameModeData_GameModeType.Waiting;
                 isWaiting = false;
             }
         }
 
-        [HarmonyPatch(typeof(SpinnerObstacle), nameof(SpinnerObstacle.FixedUpdate))]
+        [HarmonyPatch(typeof(RotationObject), nameof(RotationObject.FixedUpdate))]
         [HarmonyPrefix]
-        internal static void PreSpinnerObstacleFixedUpdate()
+        internal static void PreRotationObjectFixedUpdate()
         {
-            if (LobbyManager.Instance.gameMode.type == GameModeType.Waiting)
+            if (LobbyManager.Instance.gameMode.type == GameModeData_GameModeType.Waiting)
             {
-                LobbyManager.Instance.gameMode.type = GameModeType.Practice;
+                LobbyManager.Instance.gameMode.type = GameModeData_GameModeType.Practice;
                 isWaiting = true;
             }
         }
-        [HarmonyPatch(typeof(SpinnerObstacle), nameof(SpinnerObstacle.FixedUpdate))]
+        [HarmonyPatch(typeof(RotationObject), nameof(RotationObject.FixedUpdate))]
         [HarmonyPostfix]
-        internal static void PostSpinnerObstacleFixedUpdate()
+        internal static void PostRotationObjectFixedUpdate()
         {
             if (isWaiting)
             {
-                LobbyManager.Instance.gameMode.type = GameModeType.Waiting;
+                LobbyManager.Instance.gameMode.type = GameModeData_GameModeType.Waiting;
                 isWaiting = false;
             }
         }
@@ -364,9 +364,9 @@ namespace LobbyPlus
         internal static void PreGameManagerPlayerDied()
         {
             callingPlayerDied = true;
-            if (LobbyManager.Instance.gameMode.type == GameModeType.Practice)
+            if (LobbyManager.Instance.gameMode.type == GameModeData_GameModeType.Practice)
             {
-                LobbyManager.Instance.gameMode.type = GameModeType.Waiting;
+                LobbyManager.Instance.gameMode.type = GameModeData_GameModeType.Waiting;
                 wasPractice = true;
             }
         }
@@ -376,7 +376,7 @@ namespace LobbyPlus
         {
             if (callingPlayerDied && wasPractice)
             {
-                LobbyManager.Instance.gameMode.type = GameModeType.Practice;
+                LobbyManager.Instance.gameMode.type = GameModeData_GameModeType.Practice;
                 wasPractice = false;
             }
         }
@@ -384,9 +384,9 @@ namespace LobbyPlus
         [HarmonyPostfix]
         internal static void PostGameLoopCheckGameOver()
         {
-            if (callingPlayerDied && LobbyManager.Instance.gameMode.type == GameModeType.Waiting)
+            if (callingPlayerDied && LobbyManager.Instance.gameMode.type == GameModeData_GameModeType.Waiting)
             {
-                LobbyManager.Instance.gameMode.type = GameModeType.Practice;
+                LobbyManager.Instance.gameMode.type = GameModeData_GameModeType.Practice;
                 wasWaitingRoom = true;
             }
         }
@@ -396,7 +396,7 @@ namespace LobbyPlus
         {
             if (callingPlayerDied && wasWaitingRoom)
             {
-                LobbyManager.Instance.gameMode.type = GameModeType.Waiting;
+                LobbyManager.Instance.gameMode.type = GameModeData_GameModeType.Waiting;
                 wasWaitingRoom = false;
             }
             callingPlayerDied = false;

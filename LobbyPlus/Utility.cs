@@ -9,7 +9,7 @@ namespace LobbyPlus
     internal static class Utility
     {
         internal static int MaxChatMessageLength
-            => GameUiChatBox.Instance != null ? GameUiChatBox.Instance.field_Private_Int32_0 : 80;
+            => Chatbox.Instance != null ? Chatbox.Instance.field_Private_Int32_0 : 80;
 
         internal static string FormatMessage(string str)
             => Regex.Replace(
@@ -41,7 +41,7 @@ namespace LobbyPlus
                 displayName ??= string.Empty;
 
             List<byte> bytes = [];
-            bytes.AddRange(BitConverter.GetBytes((int)ServerSendType.sendMessage));
+            bytes.AddRange(BitConverter.GetBytes((int)ServerPackets.sendMessage));
             bytes.AddRange(BitConverter.GetBytes(senderClientId));
 
             bytes.AddRange(BitConverter.GetBytes(displayName.Length));
@@ -67,7 +67,7 @@ namespace LobbyPlus
                     for (int i = 0; i < clientIdBytes.Length; i++)
                         packet.field_Private_List_1_Byte_0[i + 8] = clientIdBytes[i];
                 }
-                SteamPacketManager.SendPacket(new CSteamID(clientId), packet, 8, SteamPacketDestination.ToClient);
+                SteamPacketManager.SendPacket(new CSteamID(clientId), packet, 8, SteamPacketManager_NetworkChannel.ToClient);
             }
         }
 

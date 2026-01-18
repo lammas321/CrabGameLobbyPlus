@@ -8,9 +8,9 @@ namespace LobbyPlus.Systems
 {
     internal static class LobbyGameSettings
     {
-        internal static MenuUiCreateLobbySettings lobbySettings;
-        internal static MenuUiCreateLobbyGameModesAndMaps lobbyGameModesAndMaps;
-        internal static GeneralUiSettingsScroll lobbyConfigScroll;
+        internal static LobbySettings lobbySettings;
+        internal static Deobf_MenuUiCreateLobbyGameModesAndMaps lobbyGameModesAndMaps;
+        internal static ScrollSettings lobbyConfigScroll;
         
         internal static bool shouldPlayRound = true;
 
@@ -33,14 +33,14 @@ namespace LobbyPlus.Systems
 
             switch (LobbyManager.Instance.gameSettings.field_Public_EnumNPublicSealedvaLoFrPu4vUnique_0)
             {
-                case LobbyManagerGameVisibility.LobbyCodeOnly:
+                case GameSettings_LobbyType.LobbyCodeOnly:
                     SteamMatchmaking.SetLobbyType(SteamManager.Instance.currentLobby, ELobbyType.k_ELobbyTypeInvisible);
                     SteamMatchmaking.SetLobbyType(SteamManager.Instance.currentLobby, ELobbyType.k_ELobbyTypePrivate);
                     break;
-                case LobbyManagerGameVisibility.Friends:
+                case GameSettings_LobbyType.Friends:
                     SteamMatchmaking.SetLobbyType(SteamManager.Instance.currentLobby, ELobbyType.k_ELobbyTypeFriendsOnly);
                     break;
-                case LobbyManagerGameVisibility.Public:
+                case GameSettings_LobbyType.Public:
                     SteamMatchmaking.SetLobbyType(SteamManager.Instance.currentLobby, ELobbyType.k_ELobbyTypePublic);
                     break;
             }
@@ -56,7 +56,7 @@ namespace LobbyPlus.Systems
 
         internal static void UpdateSettings()
         {
-            LobbyManager.Instance.gameSettings.field_Public_EnumNPublicSealedvaLoFrPu4vUnique_0 = (LobbyManagerGameVisibility)LobbyPlus.LobbyConfig.type.Value;
+            LobbyManager.Instance.gameSettings.field_Public_EnumNPublicSealedvaLoFrPu4vUnique_0 = (GameSettings_LobbyType)LobbyPlus.LobbyConfig.type.Value;
             LobbyManager.Instance.gameSettings.field_Public_Int32_3 = LobbyPlus.LobbyConfig.voiceChatEnabled.Value ? 1 : 0;
             LobbyManager.Instance.gameSettings.field_Public_Int32_4 = LobbyPlus.LobbyConfig.maxPlayers.Value;
 
@@ -66,9 +66,9 @@ namespace LobbyPlus.Systems
             if (MapManager.Instance != null)
                 UpdateMapSettings();
 
-            StaticConstants.field_Public_Static_Int32_5 = LobbyPlus.LobbyConfig.freezePhaseTime.Value;
-            StaticConstants.field_Public_Static_Int32_7 = LobbyPlus.LobbyConfig.roundOverPhaseTime.Value;
-            StaticConstants.field_Public_Static_Int32_8 = LobbyPlus.LobbyConfig.gameOverPhaseTime.Value;
+            ServerConfig.field_Public_Static_Int32_5 = LobbyPlus.LobbyConfig.freezePhaseTime.Value;
+            ServerConfig.field_Public_Static_Int32_7 = LobbyPlus.LobbyConfig.roundOverPhaseTime.Value;
+            ServerConfig.field_Public_Static_Int32_8 = LobbyPlus.LobbyConfig.gameOverPhaseTime.Value;
         }
         internal static void UpdateGameModeSettings()
         {
@@ -114,13 +114,13 @@ namespace LobbyPlus.Systems
             Instance.Config.Reload();
             if (MaxPlayersSlider.Value < 40)
                 MaxPlayersSlider.Value = 40;
-            StaticConstants.field_Public_Static_Int32_0 = MaxPlayersSlider.Value;
-            lobbySettings.maxPlayers.slider.maxValue = StaticConstants.field_Public_Static_Int32_0;
+            ServerConfig.field_Public_Static_Int32_0 = MaxPlayersSlider.Value;
+            lobbySettings.maxPlayers.slider.maxValue = ServerConfig.field_Public_Static_Int32_0;
 
             lobbySettings.serverNameField.text = LobbyPlus.LobbyConfig.motds.Value[0];
             lobbySettings.UpdateServerName();
 
-            lobbySettings.lobbyType.SetSettings(Enum.GetNames(typeof(LobbyManagerGameVisibility)), LobbyPlus.LobbyConfig.type.Value);
+            lobbySettings.lobbyType.SetSettings(Enum.GetNames(typeof(GameSettings_LobbyType)), LobbyPlus.LobbyConfig.type.Value);
             lobbySettings.proximityChat.SetSetting(LobbyPlus.LobbyConfig.voiceChatEnabled.Value);
             lobbySettings.maxPlayers.SetSettings(LobbyPlus.LobbyConfig.maxPlayers.Value);
         }

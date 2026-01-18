@@ -30,11 +30,11 @@ Prevent dying as a 'bad' player in games modes like tag and h&s when the last 'g
 
 namespace LobbyPlus
 {
-    [BepInPlugin($"lammas123.{MyPluginInfo.PLUGIN_NAME}", MyPluginInfo.PLUGIN_NAME, MyPluginInfo.PLUGIN_VERSION)]
+    [BepInPlugin(MyPluginInfo.PLUGIN_GUID, MyPluginInfo.PLUGIN_NAME, MyPluginInfo.PLUGIN_VERSION)]
     [BepInDependency("lammas123.ChatCommands")]
-    public class LobbyPlus : BasePlugin
+    public sealed class LobbyPlus : BasePlugin
     {
-        internal static LobbyPlus Instance;
+        internal static LobbyPlus Instance { get; private set; }
 
         public delegate void LobbyConfigLoaded();
         public static LobbyConfigLoaded onLobbyConfigLoaded;
@@ -176,13 +176,15 @@ namespace LobbyPlus
             ChatCommands.Api.RegisterCommand(new LoadLobbyCommand());
             ChatCommands.Api.RegisterCommand(new ReloadLobbyCommand());
 
-            Harmony.CreateAndPatchAll(typeof(Patches));
-            Log.LogInfo($"Loaded [{MyPluginInfo.PLUGIN_NAME} {MyPluginInfo.PLUGIN_VERSION}]");
+            Harmony harmony = new(MyPluginInfo.PLUGIN_NAME);
+            harmony.PatchAll(typeof(Patches));
+
+            Log.LogInfo($"Initialized [{MyPluginInfo.PLUGIN_NAME} {MyPluginInfo.PLUGIN_VERSION}]");
         }
 
         internal void LoadConfig(string name)
         {
-            ConfigFile config = new(Path.Combine([BepInEx.Paths.ConfigPath, $"lammas123.{MyPluginInfo.PLUGIN_GUID}", $"{name}.cfg"]), true);
+            ConfigFile config = new(Path.Combine([BepInEx.Paths.ConfigPath, MyPluginInfo.PLUGIN_GUID, $"{name}.cfg"]), true);
 
             LobbyConfig = new()
             {
