@@ -4,51 +4,54 @@ using System.Collections;
 using UnityEngine;
 using static LobbyPlus.LobbyPlus;
 
-namespace LobbyPlus.Systems
+namespace LobbyPlus.Systems;
+
+internal static class MessageOfTheDay
 {
-    internal static class MessageOfTheDay
+    private static RandomEndlessQueue<string> _motds;
+    private static Coroutine _loop;
+
+    internal static void Init()
     {
-        internal static RandomEndlessQueue<string> motds;
-        internal static Coroutine loop;
+        onLobbyConfigLoaded += LobbyConfigLoaded;
+    }
 
-        internal static void Init()
-            => onLobbyConfigLoaded += LobbyConfigLoaded;
+    internal static void LobbyConfigLoaded()
+    {
+        if (SteamManager.Instance.currentLobby.m_SteamID == 0UL || !SteamManager.Instance.IsLobbyOwner())
+            return;
 
-        internal static void LobbyConfigLoaded()
+        Stop();
+        Start();
+        if (LobbyPlus.LobbyConfig.motdCycleTime.Value == 0)
+            SteamMatchmaking.SetLobbyData(SteamManager.Instance.currentLobby, "LobbyName", LobbyPlus.LobbyConfig.motds.Value[0]);
+    }
+
+    internal static void Start()
+    {
+        if (LobbyPlus.LobbyConfig.motdCycleTime.Value == 0)
+            return;
+
+        _motds = new(LobbyPlus.LobbyConfig.motds.Value);
+        _loop = LobbyManager.Instance.StartCoroutine(Loop().WrapToIl2Cpp());
+    }
+
+    internal static IEnumerator Loop()
+    {
+        while (true)
         {
-            if (SteamManager.Instance.currentLobby.m_SteamID == 0UL || !SteamManager.Instance.IsLobbyOwner())
-                return;
-
-            Stop();
-            Start();
+            SteamMatchmaking.SetLobbyData(SteamManager.Instance.currentLobby, "LobbyName", _motds.Dequeue());
+            yield return new WaitForSeconds(LobbyPlus.LobbyConfig.motdCycleTime.Value);
         }
+    }
 
-        internal static void Start()
+    internal static void Stop()
+    {
+        if (_loop != null)
         {
-            if (LobbyPlus.LobbyConfig.motdCycleTime.Value == 0)
-                return;
-
-            motds = new(LobbyPlus.LobbyConfig.motds.Value);
-            loop = LobbyManager.Instance.StartCoroutine(Loop().WrapToIl2Cpp());
+            LobbyManager.Instance.StopCoroutine(_loop);
+            _loop = null;
         }
-
-        internal static IEnumerator Loop()
-        {
-            while (true)
-            {
-                SteamMatchmaking.SetLobbyData(SteamManager.Instance.currentLobby, "LobbyName", motds.Dequeue());
-                yield return new WaitForSeconds(LobbyPlus.LobbyConfig.motdCycleTime.Value);
-            }
-        }
-
-        internal static void Stop()
-        {
-            if (loop != null)
-            {
-                LobbyManager.Instance.StopCoroutine(loop);
-                loop = null;
-            }
-            motds = null;
-        }
+        _motds = null;
     }
 }

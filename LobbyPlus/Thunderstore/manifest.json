@@ -1,0 +1,11 @@
+{
+    "name": "LobbyPlus",
+    "version_number": "1.2.0",
+    "description": "A mod that adds lobby configs/presets with additional settings.",
+    "website_url": "https://github.com/lammas321/CrabGameLobbyPlus/",
+    "dependencies": [
+        "BepInEx-BepInExPack_CrabGame-6.0.577",
+        "lammas123-ChatCommands-1.1.1",
+        "lammas123-CrabDevKit-1.5.0"
+    ]
+}
